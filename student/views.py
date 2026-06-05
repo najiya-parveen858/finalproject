@@ -59,6 +59,15 @@ class StudentHomeView(ListView):
     queryset=Course.objects.all()
     context_object_name="courses"
 
+    def get_context_data(self,**kwargs):
+        context = super().get_context_data(**kwargs)
+        purchased_courses=Order.objects.filter(student_object=self.request.user,is_paid=True).values_list("course_object",flat=True)
+        context["purchased_courses"]=purchased_courses
+        print(context)
+        return context
+    
+
+
 class CourseDetailsView(DetailView):
     template_name='coursedetails.html'
     queryset=Course.objects.all()
@@ -166,7 +175,13 @@ class MyCourseView(View):
         return render(request,"mycourses.html",{"data":order_qs})
 
 
-
+class LessonView(View):
+    def get(self,request,**kwargs):
+       course=Course.objects.get(id=kwargs.get('cid'))
+       module=module.objects.filter(course=course).first()
+       lesson=lesson.objects.filter(module=module).first()
+       return render(request,"viewlesson.html",{"course":course},"lesson":lesson)
+    
 
 
 
